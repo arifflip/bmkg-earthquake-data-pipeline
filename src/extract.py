@@ -51,7 +51,7 @@ def lower_case_key_name(data : list) -> list :
             dict_result=[{key.lower():value for key, value in item.items()}]
             list_holder.append(dict_result)
 
-        return dict_result
+        return list_holder
 
     except Exception as e :
         print(e)
