@@ -2,7 +2,8 @@ import pytest
 import requests
 import json
 
-from src.extract import check_connection, parse_response, hash_value
+from src.extract import check_connection,hash_value,add_surrogate_key
+from src.supabase_helper import get_client
 from unittest.mock import patch,Mock,MagicMock
 
 @patch("requests.get")
@@ -17,32 +18,35 @@ def test_connection(mock_api) :
 
     assert result == True
 
-def test_parse_response():
+@patch("src.supabase_helper.create_client")
+def test_get_client_success(mock):
 
-    dict_val={
-    "Infogempa": {
-        "gempa": [
-            {
-                "Tanggal": "12 Des 2026",
-                "Jam": "09:05:55 WIB",
-                "DateTime": "2026-12-12T02:05:55+00:00",
-                "Coordinates": "-8.18,118.47",
-                "Lintang": "8.18 LS",
-                "Bujur": "118.47 BT",
-                "Magnitude": "3.8",
-                "Kedalaman": "10 km",
-                "Wilayah": "Pusat gempa berada di laut 39 km utara Dompu",
-                "Dirasakan": "III Bima"
-            }]}}
+    mock.return_value = "connected"
 
-    result=parse_response(dict_val)
-    
-    assert result.shape[1] == 10 #test number of columns
-    assert result.shape[0] == 1 #test number of row
+    result = get_client("fake_url", "fake_key")
+
+    assert result == "connected"
 
 def test_hash() :
 
+    #arrange
     string_val='Pikapika'
     int_val=1923
+
+    #act assert
     assert isinstance(hash_value('string_val'),str)
-    assert hash_value(int_val) == None 
+    assert hash_value(int_val) == None
+
+def test_add_surrogate_key() :
+
+    #arrange
+    ls_test={'Infogempa':{'gempa' : [{'Jam':"seven ockoloko", 'Coordinates' : '523.12', "Magnitude" : '5.9'},{'Jam':"Tujuh", 'Coordinates' : '12.33', "Magnitude" : '1.9'}]}}
+
+    #act
+    result=add_surrogate_key(ls_test)
+
+    #assert
+    assert len(result)> 0
+    assert 'id' in result[0].keys()
+    assert result[0].get('id') != None
+
