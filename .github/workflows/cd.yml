@@ -28,4 +28,4 @@ jobs:
           supabase_url: ${{ secrets.SUPABASE_URL }}
           supabase_key: ${{ secrets.SUPABASE_KEY }}
           bronze_table_name: ${{ secrets.BRONZE_RAW_TABLE }}
-        run: python Pipeline.py.py
+        run: python Pipeline.py
