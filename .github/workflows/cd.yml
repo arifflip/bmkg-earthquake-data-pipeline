@@ -1,0 +1,31 @@
+name: BMKG Data Ingestion
+
+on:
+  workflow_dispatch:
+
+  schedule:
+    - cron: '0 8 * * *'
+
+jobs:
+  ingestion:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run ingestion
+        env:
+          api_url: ${{ secrets.SUPABASE_URL }}
+          supabase_url: ${{ secrets.SUPABASE_URL }}
+          supabase_key: ${{ secrets.SUPABASE_KEY }}
+          bronze_table_name: ${{ secrets.BRONZE_RAW_TABLE }}
+        run: python Pipeline.py.py
