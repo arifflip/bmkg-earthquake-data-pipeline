@@ -48,7 +48,7 @@ def lower_case_key_name(data : list) -> list :
     
     try :
         for item in data :
-            dict_result=[{key.lower():value for key, value in item.items()}]
+            dict_result={key.lower():value for key, value in item.items()}
             list_holder.append(dict_result)
 
         return list_holder
